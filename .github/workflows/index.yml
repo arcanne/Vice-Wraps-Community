@@ -1,1 +1,26 @@
-# Made by tools/community.py. Don't change it by hand.
+name: Update the list
+# After you delete a wrap here by hand, this takes it off the list. It can also be started from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["wraps/**"]
+permissions:
+  contents: write
+concurrency:
+  group: accept
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: pip install pillow
+      - run: python tools/community.py index
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.txt
+          git diff --cached --quiet || { git commit -m "Update the list" && git push; }
