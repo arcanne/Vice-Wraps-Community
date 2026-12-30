@@ -1,0 +1,41 @@
+name: Accept a wrap
+# Runs when someone who can manage issues here puts the label "approved" on one.
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: accept
+  cancel-in-progress: false
+jobs:
+  accept:
+    if: github.event.label.name == 'approved' && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: pip install pillow
+      - id: take
+        run: python tools/community.py accept "$GITHUB_EVENT_PATH"
+      - name: Save it
+        if: steps.take.outputs.good == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wraps previews index.txt
+          git diff --cached --quiet || git commit -m "Add a wrap from issue $NUMBER"
+          git push
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+      - name: Answer
+        run: |
+          gh issue comment "$NUMBER" --body-file said.txt
+          if [ "$GOOD" = "true" ]; then gh issue close "$NUMBER"; else gh issue edit "$NUMBER" --remove-label approved; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          GOOD: ${{ steps.take.outputs.good }}

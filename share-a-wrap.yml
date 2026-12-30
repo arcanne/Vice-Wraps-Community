@@ -1,0 +1,26 @@
+name: Share a wrap
+description: Hand in a wrap for the Community page
+title: "Wrap: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the game, open Vice Wraps Extras, go to **Community**, click **Share My Wrap** and pick one. That makes a zip in `My Decals\Share`.
+  - type: textarea
+    id: zip
+    attributes:
+      label: Your zip
+      description: Drag the zip in here and wait until its link shows up.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send it
+      options:
+        - label: I made this wrap, and I may share the pictures in it
+          required: true
+        - label: Other players may download it, wear it and change it
+          required: true
+        - label: There is nothing hateful, sexual or private in it
+          required: true
